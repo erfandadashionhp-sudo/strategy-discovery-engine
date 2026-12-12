@@ -1,0 +1,37 @@
+project:
+  name: Strategy Discovery Engine
+  version: 0.1.0
+
+market:
+  symbol: EURUSD
+  timeframe: M5
+  timezone: UTC
+
+data:
+  timestamp_column: Time
+  delimiter: ";"
+  expected_columns:
+    - Time
+    - Open
+    - High
+    - Low
+    - Close
+    - TickVolume
+    - Spread
+    - RealVolume
+
+research:
+  train_fraction: 0.60
+  validation_fraction: 0.20
+  holdout_fraction: 0.20
+  minimum_trades: 30
+
+execution:
+  # Initial conservative assumptions; calibrate to broker history.
+  spread_in_points: null
+  commission_per_lot_round_turn: 0.0
+  slippage_in_points_per_side: 0.0
+  point_size: 0.00001
+  pip_size: 0.0001
+  starting_equity: 10000.0
+  risk_fraction_per_trade: 0.005
