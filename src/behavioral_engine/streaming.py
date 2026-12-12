@@ -5,7 +5,7 @@ import pandas as pd
 import numpy as np
 
 
-def iter_tick_bars(path: str | Path, chunksize: int = 500_000, sep: str | None = r"\\s+"):
+def iter_tick_bars(path: str | Path, chunksize: int = 500_000, sep: str | None = r"\s+"):
     """Yield completed 1-minute BID/ASK bars from a large DATE/TIME tick file.
 
     Keeps only one unfinished minute between chunks. Tick direction is calculated
