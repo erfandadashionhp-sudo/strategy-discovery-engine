@@ -1,12 +1,44 @@
 # Behavioral Discovery Engine (M1)
 
-Research module for causal short-horizon behavior features and recurring-state discovery.
+## Run against local data
 
-- `build_tick_features(ticks, rule="1min")`: requires BID/ASK; accepts a DatetimeIndex, Time, or DATE + TIME. LAST and VOLUME are optional.
-- `build_candle_features(candles)`: requires OPEN/HIGH/LOW/CLOSE; TICKVOL is optional.
-- `classify_crowd_behavior(features)`: labels synchronized directional activity, disagreement, and high activity with little price progress.
-- `discover_recurring_patterns(features, close, horizon=5)`: quantizes feature states and evaluates subsequent close-to-close outcomes.
+From the repository root, activate the project virtual environment and run:
 
-Features at timestamp t use current and past observations only. Forward returns are evaluation-only and must not enter model features. Use chronological train/validation/holdout splits before selecting patterns. "Herd-like" is an observable proxy, not proof of trader identities, intentions, or coordination.
+```bash
+python -m src.behavioral_engine.cli --kind tick --input "C:/path/to/EURUSD_Ticks.csv"
+python -m src.behavioral_engine.cli --kind candle --input "C:/path/to/EURUSD_M1.csv"
+```
 
-Run tests: `python -m unittest tests.test_behavioral_engine -v`
+For a semicolon-delimited tick export, add `--separator ";"`. The tick reader processes
+the source in chunks (default 500,000 rows), carries the unfinished minute across
+chunk boundaries, and preserves tick direction across chunks. It writes analysis
+outputs to `reports/behavioral/` by default. The resulting one-minute bars are
+aggregated from midpoint (BID+ASK)/2 and include spread and tick imbalance.
+
+## Python API
+
+- `build_tick_features(ticks, rule="1min")`: in-memory BID/ASK aggregation.
+- `build_candle_features(candles)`: normalized OHLC candle features.
+- `classify_crowd_behavior(features)`: observable synchronized-activity labels.
+- `discover_recurring_patterns(features, close, horizon=5)`: recurring feature
+  signatures and forward outcome summaries. Quantile boundaries are fitted only
+  on the initial training segment; the final horizon observations have no target.
+
+## Outputs
+
+- `behavioral_timeline.csv`: features and behavior labels for each minute.
+- `pattern_occurrences.csv`: timestamped pattern IDs and forward outcomes.
+- `pattern_summary.csv`: occurrence counts, mean/median forward return, hit rate,
+  dispersion and a descriptive stability score, separated into train/later periods.
+
+The word "herd-like" describes synchronized observable price/tick behavior. It
+does not identify trader accounts or prove coordinated human behavior. Forward
+returns are evaluation targets only, never current-time input features. Before
+using results to construct strategies, preserve chronological train/validation/
+holdout separation and include spread, slippage and execution costs.
+
+## Tests
+
+```bash
+python -m unittest tests.test_behavioral_engine tests.test_streaming_ticks -v
+```
