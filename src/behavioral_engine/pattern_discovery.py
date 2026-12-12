@@ -43,7 +43,12 @@ def discover_recurring_patterns(features: pd.DataFrame, close: pd.Series, horizo
     forward = close.shift(-horizon) / close - 1.0
     rows = pd.DataFrame({"pattern_id": signature, "future_return": forward}, index=features.index)
     rows["period"] = np.where(np.arange(len(rows)) < split, "train", "later")
-    valid = rows.dropna(subset=["future_return"])
+    valid = rows.dropna(subset=["future_return"]).copy()
+    # A training sample is usable only when its entire forward horizon remains
+    # inside the training segment; otherwise its target crosses the split.
+    valid.iloc[:split, valid.columns.get_loc("future_return")] = valid.iloc[:split]["future_return"]
+    valid.loc[valid.index[:max(0, split - horizon)], "period"] = "train"
+    valid.loc[valid.index[max(0, split - horizon):], "period"] = "later"
     summary = valid.groupby(["pattern_id", "period"]).agg(
         occurrences=("future_return", "size"),
         mean_forward_return=("future_return", "mean"),
