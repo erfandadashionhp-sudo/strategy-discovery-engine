@@ -6,11 +6,16 @@ import pandas as pd
 
 def _time_index(frame: pd.DataFrame) -> pd.DataFrame:
     data = frame.copy()
-    if "Time" in data.columns:
-        data["Time"] = pd.to_datetime(data["Time"], errors="coerce")
-        data = data.set_index("Time")
-    elif "DATE" in data.columns and "TIME" in data.columns:
-        data.index = pd.to_datetime(data["DATE"].astype(str).str.strip() + " " + data["TIME"].astype(str).str.strip(), errors="coerce")
+    data.columns = [str(c).strip().upper().strip("<>") for c in data.columns]
+    if "TIME" in data.columns and "DATE" in data.columns:
+        stamp = data["DATE"].astype(str).str.strip() + " " + data["TIME"].astype(str).str.strip()
+        data.index = pd.to_datetime(stamp, errors="coerce")
+    elif "TIME" in data.columns:
+        parsed = pd.to_datetime(data["TIME"], errors="coerce")
+        if parsed.notna().any():
+            data.index = parsed
+        elif not isinstance(data.index, pd.DatetimeIndex):
+            raise ValueError("TIME column is not a parseable timestamp.")
     elif not isinstance(data.index, pd.DatetimeIndex):
         raise ValueError("Input must have a DatetimeIndex, Time, or DATE and TIME columns.")
     data = data.loc[~data.index.isna()].sort_index()
