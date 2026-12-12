@@ -27,10 +27,13 @@ This is a research prototype, not a live trading system. It does not place order
 
 ## First run
 Place your MT5-exported CSV at `data/raw/EURUSD_M5.csv`.
+
 The first version expects semicolon-separated columns:
+
 `Time;Open;High;Low;Close;TickVolume;Spread;RealVolume`
 
 Then run:
+
 `python -m src.main --input data/raw/EURUSD_M5.csv`
 
 ## Important research safeguards
