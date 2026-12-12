@@ -10,9 +10,9 @@ from .crowd_behavior import classify_crowd_behavior
 from .pattern_discovery import discover_recurring_patterns
 
 
-def _read_candles(path: str, chunksize: int) -> pd.DataFrame:
+def _read_candles(path: str, chunksize: int, separator: str) -> pd.DataFrame:
     chunks = []
-    for chunk in pd.read_csv(path, sep=None, engine="python", chunksize=chunksize):
+    for chunk in pd.read_csv(path, sep=separator, engine="python", chunksize=chunksize):
         chunk.columns = [str(c).strip().upper().strip("<>") for c in chunk.columns]
         if "DATE" in chunk and "TIME" in chunk:
             chunk["Time"] = pd.to_datetime(chunk["DATE"].astype(str)+" "+chunk["TIME"].astype(str), errors="coerce")
@@ -44,7 +44,7 @@ def run(args):
         close = features["CLOSE"]
         features = features.join(bars[["tick_imbalance","tick_rate","spread_median","spread_p90","price_efficiency"]])
     else:
-        candles = _read_candles(args.input, args.chunksize)
+        candles = _read_candles(args.input, args.chunksize, args.separator)
         features = build_candle_features(candles)
         if "TICKVOL" in candles:
             features["tick_rate"] = pd.to_numeric(candles["TICKVOL"], errors="coerce").fillna(0.0)
@@ -68,7 +68,7 @@ def main():
     parser.add_argument("--input", required=True, help="Local CSV path")
     parser.add_argument("--output", default="reports/behavioral")
     parser.add_argument("--chunksize", type=int, default=500_000)
-    parser.add_argument("--separator", default=r"\s+", help="Tick delimiter (default: whitespace; use ';' for semicolon CSV)")
+    parser.add_argument("--separator", default=r"\s+", help="Input delimiter (default: whitespace; use ';' for semicolon CSV)")
     parser.add_argument("--lookback", type=int, default=5)
     parser.add_argument("--horizon", type=int, default=5, help="Forward evaluation horizon in minutes")
     parser.add_argument("--min-occurrences", type=int, default=10)
