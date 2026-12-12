@@ -68,7 +68,7 @@ def main():
     parser.add_argument("--input", required=True, help="Local CSV path")
     parser.add_argument("--output", default="reports/behavioral")
     parser.add_argument("--chunksize", type=int, default=500_000)
-    parser.add_argument("--separator", default=None, help="Optional tick CSV separator; default auto-detect")
+    parser.add_argument("--separator", default=r"\s+", help="Tick delimiter (default: whitespace; use ';' for semicolon CSV)")
     parser.add_argument("--lookback", type=int, default=5)
     parser.add_argument("--horizon", type=int, default=5, help="Forward evaluation horizon in minutes")
     parser.add_argument("--min-occurrences", type=int, default=10)
