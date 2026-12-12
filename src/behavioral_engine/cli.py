@@ -42,7 +42,7 @@ def run(args):
         features["momentum_3"] = features["CLOSE"].pct_change(3).fillna(0.0)
         features["volatility_5"] = features["return_1"].rolling(5,min_periods=2).std().fillna(0.0)
         close = features["CLOSE"]
-        features = features.join(bars[["tick_imbalance","tick_rate","spread_median","spread_p90","price_efficiency"]])
+        # Tick microstructure columns are already present in `bars` and survive rename.
     else:
         candles = _read_candles(args.input, args.chunksize, args.separator)
         features = build_candle_features(candles)
