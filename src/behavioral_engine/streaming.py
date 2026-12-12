@@ -13,7 +13,9 @@ def iter_tick_bars(path: str | Path, chunksize: int = 500_000, sep: str | None =
     """
     if chunksize < 2:
         raise ValueError("chunksize must be at least 2")
-    reader = pd.read_csv(path, sep=sep, engine="python", chunksize=chunksize)
+    # Only the first four fields are needed. This also tolerates blank LAST/VOLUME
+    # fields in whitespace-delimited MetaTrader tick exports.
+    reader = pd.read_csv(path, sep=sep, engine="python", chunksize=chunksize, usecols=[0, 1, 2, 3])
     carry = pd.DataFrame()
     previous_mid = None
     last_timestamp = None
