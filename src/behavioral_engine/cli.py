@@ -38,7 +38,7 @@ def run(args):
         features["body_ratio"] = (features["CLOSE"]-features["OPEN"])/(features["HIGH"]-features["LOW"]).replace(0,1e-12)
         features["upper_wick_ratio"] = (features["HIGH"]-features[["OPEN","CLOSE"]].max(axis=1))/(features["HIGH"]-features["LOW"]).replace(0,1e-12)
         features["lower_wick_ratio"] = (features[["OPEN","CLOSE"]].min(axis=1)-features["LOW"])/(features["HIGH"]-features["LOW"]).replace(0,1e-12)
-        features["range_expansion"] = (features["range"]/features["range"].rolling(20,min_periods=3).median().replace(0,pd.NA)).fillna(1.0)
+        features["range_expansion"] = (features["range"]/features["range"].rolling(20,min_periods=3).median().replace(0,float("nan"))).fillna(1.0)
         features["momentum_3"] = features["CLOSE"].pct_change(3).fillna(0.0)
         features["volatility_5"] = features["return_1"].rolling(5,min_periods=2).std().fillna(0.0)
         close = features["CLOSE"]
